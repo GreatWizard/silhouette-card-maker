@@ -148,6 +148,25 @@ def fetch_card(
     # manually: the full image exists on their CDN as the same path with
     # `full` as size and a `.jpg` extension, tried before falling back to
     # the API-provided sizes.
+    #
+    # Image sizes of all 3,519 cards in the 27 sets, surveyed on 2026-12-16
+    # (sizes are within 2 px):
+    #
+    #   Image   Size       Cards
+    #   small   146x204    3,515
+    #   normal  488x681    3,515
+    #   large   674x940    3,515, plus 4 Challenge Promo cards at 859x1200
+    #                      (those 4 have no small or normal image)
+    #   full    1468x2048  2,618, most main sets
+    #           734x1024     320, mostly Whispers in the Well
+    #           1488x2079    224, mostly Shimmering Skies
+    #           800x1116     160, Attack of the Vine!
+    #           other        197: 127 larger than large, 70 smaller
+    #
+    # small, normal, and large are resized copies of full. For the 70 cards
+    # whose full image is smaller than large (mostly promos; the smallest is
+    # 250x350), large is an enlarged copy with no more detail, so full is
+    # still the best image.
     fallback_image_url = next(
         (
             image_uris[size]
