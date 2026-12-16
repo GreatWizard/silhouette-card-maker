@@ -9,9 +9,9 @@ sys.path.insert(0, REPO_ROOT)
 
 from plugins.lorcana.common import DreambornLanguage, Source
 from plugins.lorcana.deck_formats import DeckFormat, parse_deck
-from plugins.lorcana.lorcast import get_handle_card as lorcast_get_handle_card
 from plugins.lorcana.dreamborn import get_handle_card as dreamborn_get_handle_card
-from utilities import configure_console_encoding, ensure_directory
+from plugins.lorcana.lorcast import get_handle_card as lorcast_get_handle_card
+from utilities import configure_console_encoding, ensure_directory, read_decklist
 
 front_directory = os.path.join(REPO_ROOT, "game", "front")
 
@@ -43,8 +43,7 @@ def cli(
         print(f"{deck_path} is not a valid file.")
         return
 
-    with open(deck_path, "r") as deck_file:
-        deck_text = deck_file.read()
+    deck_text = read_decklist(deck_path)
 
     if source == Source.DREAMBORN.value or lang is not None:
         get_handle_card = dreamborn_get_handle_card(front_directory, lang)

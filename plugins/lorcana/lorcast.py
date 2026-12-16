@@ -1,17 +1,17 @@
 import os
 import re
-import requests
 import time
 from io import BytesIO
 from typing import Optional
 
+import requests
 from PIL import Image
 
-from plugins.lorcana.common import remove_nonalphanumeric
+from utilities import clean_file_name
 
 session = requests.Session()
 
-_promo_set_codes_cache: Optional[list] = None
+promo_set_codes_cache: Optional[list] = None
 
 def request_lorcast(
     query: str,
@@ -33,14 +33,14 @@ def get_promo_set_codes() -> list:
     # printings, look up sets whose code isn't a normal numbered set (e.g.
     # "P1", "cp", "D23") since promo cards are only printed in those sets.
     # The result is cached since sets rarely change within a single run.
-    global _promo_set_codes_cache
+    global promo_set_codes_cache
 
-    if _promo_set_codes_cache is None:
+    if promo_set_codes_cache is None:
         sets_json = request_lorcast('https://api.lorcast.com/v0/sets').json()['results']
         # Normal (non-promo) sets are expected to have a purely numerical set code.
-        _promo_set_codes_cache = [s['code'] for s in sets_json if not s['code'].isdigit()]
+        promo_set_codes_cache = [s['code'] for s in sets_json if not s['code'].isdigit()]
 
-    return _promo_set_codes_cache
+    return promo_set_codes_cache
 
 def format_lorcast_query(name: str, variant: Optional[str]) -> str:
     query = re.sub(r'[^\w]', '+', name)
@@ -67,8 +67,8 @@ def fetch_card(
     variant: Optional[str],
     front_img_dir: str,
 ):
-    # Filter out symbols from card names
-    clean_card_name = remove_nonalphanumeric(name)
+    # Remove the characters that file names cannot contain
+    clean_card_name = clean_file_name(name)
     card_query = format_lorcast_query(name, variant)
 
     card_info_query = f'https://api.lorcast.com/v0/cards/search?q={card_query}'
